@@ -13,11 +13,10 @@ A ideia principal é:
 
 - `Down_cut.py`: baixa o raster nacional do MapBiomas e recorta automaticamente cada estado informado.
 - `Cut_mapbiomas.py`: recorta rasters nacionais já baixados sem realizar novo download.
-- `Avaliacao.py`: avalia os rasters recortados por unidade geográfica, identifica as classes MapBiomas válidas e exporta um CSV com resumo por ano, estado e atributos da operação.
-- `NoForest2Forest_raster.py`: identifica pixels que saíram de classes de não-floresta para floresta entre dois anos específicos, gera um raster de transição e exporta um CSV com área alterada por operação.
+- `Avaliacao.py`: avalia os rasters recortados por unidade geográfica, identifica as classes MapBiomas válidas e exporta um CSV com resumo por ano e estado.
+- `NoForest2Forest_raster.py`: identifica pixels que saíram de classes de não-floresta para floresta entre dois anos específicos, gera um raster de transição e exporta um CSV com área alterada.
 - `NoForest2Forest_v2.py`: faz a mesma análise de transição em série para todos os anos entre um intervalo definido, produzindo rasters e CSV anual por período.
 - `Shape_estados/`: pasta com os shapefiles dos estados brasileiros.
-- `Shape_estados/AIO/`: shapefiles das áreas de interesse/operacionais usados na avaliação.
 - `dados/downloads/`: armazenamento dos rasters nacionais baixados.
 - `dados/estados/`: saída dos rasters recortados por estado.
 
@@ -25,6 +24,8 @@ A ideia principal é:
 
 - Python 3.10 ou superior
 - `geopandas`
+- `numpy`
+- `pandas`
 - `rasterio`
 - `requests`
 - `tqdm`
@@ -32,7 +33,7 @@ A ideia principal é:
 Instale as dependências com:
 
 ```bash
-pip install geopandas rasterio requests tqdm
+pip install -r requirements.txt
 ```
 
 Se preferir, também pode criar um ambiente virtual antes da instalação:
@@ -41,7 +42,7 @@ Se preferir, também pode criar um ambiente virtual antes da instalação:
 python -m venv .venv
 source .venv/bin/activate  # Linux/macOS
 .venv\Scripts\activate     # Windows
-pip install geopandas rasterio requests tqdm
+pip install -r requirements.txt
 ```
 
 ## Estrutura do projeto
@@ -54,18 +55,17 @@ Down_Cut_Mapbiomas/
 ├── NoForest2Forest_raster.py
 ├── NoForest2Forest_v2.py
 ├── README.md
+├── requirements.txt
+├── exemplo_resultado.png
 ├── Shape_estados/
 │   ├── AM_Mapbiomas.shp
 │   ├── BA_Mapbiomas.shp
 │   ├── SP_Mapbiomas.shp
-│   ├── AIO/
-│   │   ├── ADAIMO_2025_AM.shp
-│   │   └── ...
 │   └── ...
 ├── dados/
 │   ├── downloads/
 │   ├── estados/
-│   └── classes_mapbiomas_ADAIMO_1985_2025.csv
+│   └── classes_mapbiomas_1985_2025.csv
 ├── Rasters_Transicao/
 ├── Rasters_Transicao_Anual/
 ├── transicao_nao_floresta_para_floresta_1985_2024.csv
@@ -111,9 +111,9 @@ Exemplo com parâmetros explícitos:
 python Cut_mapbiomas.py --years 1985 1990 --states AM_Mapbiomas MG_Mapbiomas --raster-dir dados/downloads --shape-dir Shape_estados --output-dir dados/estados
 ```
 
-### 3) Avaliar classes MapBiomas por operação/estado
+### 3) Avaliar classes MapBiomas por estado
 
-O script `Avaliacao.py` usa os rasters recortados e os shapefiles da pasta `Shape_estados/AIO` para calcular, para cada unidade geográfica, quais classes MapBiomas válidas aparecem em cada ano.
+O script `Avaliacao.py` usa os rasters recortados e os shapefiles da pasta `Shape_estados` para calcular, para cada estado, quais classes MapBiomas válidas aparecem em cada ano.
 
 Ele gera um CSV final no formato:
 
@@ -124,33 +124,30 @@ python Avaliacao.py
 Arquivo gerado:
 
 ```text
-classes_mapbiomas_ADAIMO_1985_2025.csv
+classes_mapbiomas_1985_2025.csv
 ```
 
 Colunas principais do CSV:
 
 - `Ano`
 - `Estado`
-- `Opunit`
-- `Structure`
-- `Management`
 - `Classe_ID`
 
-Esse arquivo é útil para comparar a presença de classes do MapBiomas por operação, estrutura e manejo ao longo do tempo.
+Esse arquivo é útil para comparar a presença de classes do MapBiomas por estado ao longo do tempo.
 
 ### 4) Detectar transição de não-floresta para floresta
 
-Esses scripts focam em uma análise específica de recobrimento: identificar áreas que estavam em classes de não-floresta no ano inicial e passaram para classes de floresta no ano final. Eles também geram rasters binários de transição e resumem a área convertida por unidade operacional.
+Esses scripts focam em uma análise específica de recobrimento: identificar áreas que estavam em classes de não-floresta no ano inicial e passaram para classes de floresta no ano final. Eles também geram rasters binários de transição e resumem a área convertida por unidade geográfica.
 
 #### 4.1) Comparação entre dois anos fixos
 
 O script `NoForest2Forest_raster.py` compara um intervalo definido por `ANO_INICIAL` e `ANO_FINAL` para um estado informado. Ele:
 
 - lê o raster de cada ano;
-- recorta por cada geometria da pasta `Shape_estados/AIO`;
+- recorta por cada geometria da pasta `Shape_estados`;
 - identifica pixels da classe de origem e da classe de destino;
 - grava um raster com as áreas de transição;
-- exporta um CSV com os valores medidos por operação.
+- exporta um CSV com os valores medidos por unidade geográfica.
 
 Exemplo de execução:
 
@@ -203,6 +200,8 @@ mapbiomas_col11_SP_2021.tif
 ```
 
 ## Exemplo de saída
+
+![Exemplo de raster recortado](exemplo_resultado.png)
 
 ```text
 INFO: [DOWNLOAD] Ano 2020 - https://storage.googleapis.com/...

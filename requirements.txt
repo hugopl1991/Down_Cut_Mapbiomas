@@ -1,0 +1,6 @@
+geopandas
+numpy
+pandas
+rasterio
+requests
+tqdm

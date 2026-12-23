@@ -34,9 +34,9 @@ ESTADOS = [
 ANOS = range(1985, 2026)
 
 PASTA_RASTER = Path("dados/estados")
-PASTA_SHAPE = Path("Shape_estados/AIO")
+PASTA_SHAPE = Path("Shape_estados")
 
-ARQUIVO_SAIDA = "classes_mapbiomas_ADAIMO_1985_2025.csv"
+ARQUIVO_SAIDA = "classes_mapbiomas_1985_2025.csv"
 
 # ======================================================
 # CLASSES OFICIAIS MAPBIOMAS COLEÇÃO 11
@@ -73,10 +73,7 @@ resultado = set()
 
 for estado in ESTADOS:
 
-    shp_file = (
-        PASTA_SHAPE /
-        f"ADAIMO_2025_{estado}.shp"
-    )
+    shp_file = PASTA_SHAPE / f"{estado}_Mapbiomas.shp"
 
     if not shp_file.exists():
         logging.warning(

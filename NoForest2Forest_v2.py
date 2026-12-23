@@ -21,7 +21,7 @@ ESTADOS = [ "MA"]
 ANOS = list(range(1985, 2025)) 
 
 PASTA_RASTER = Path("dados/estados")
-PASTA_SHAPE = Path("Shape_estados/AIO")
+PASTA_SHAPE = Path("Shape_estados")
 
 # Pasta para salvar os rasters gerados (ano a ano)
 PASTA_SAIDA_RASTERS = Path("Rasters_Transicao_Anual")
@@ -52,7 +52,7 @@ CLASSES_DESTINO = {
 resultados = []
 
 for estado in ESTADOS:
-    shp_file = PASTA_SHAPE / f"ADAIMO_2025_{estado}.shp"
+    shp_file = PASTA_SHAPE / f"{estado}_Mapbiomas.shp"
 
     if not shp_file.exists():
         continue
