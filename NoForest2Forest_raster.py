@@ -1,10 +1,13 @@
 from pathlib import Path
+import argparse
 import logging
 import geopandas as gpd
 import numpy as np
 import pandas as pd
 import rasterio
 from rasterio.mask import mask
+
+from shared.raster_area import pixel_area_ha
 
 # ======================================================
 # LOG
@@ -29,17 +32,23 @@ PASTA_SAIDA_RASTERS.mkdir(exist_ok=True)
 
 ARQUIVO_SAIDA = f"transicao_nao_floresta_para_floresta_{ANO_INICIAL}_{ANO_FINAL}.csv"
 
+parser = argparse.ArgumentParser(
+    description="Detecta transições de classes de origem para floresta."
+)
+parser.add_argument(
+    "--source-classes",
+    nargs="+",
+    type=int,
+    default=[23],
+    # Informe várias classes separadas por espaço, por exemplo: 23 24 25.
+    help="Classes MapBiomas de origem (padrão: 23).",
+)
+args = parser.parse_args()
+
 # ======================================================
 # DEFINIÇÃO DAS CLASSES DE TRANSIÇÃO
 # ======================================================
-CLASSES_ORIGEM = {
-    # Vegetação natural não florestal
-    #12, 29, 32, 77, 84, 11, 50,
-    # Agropecuária
-    #9, 15, 18, 19, 20, 21, 35, 36, 39, 40, 41, 46, 47, 48, 62,
-    # Área não vegetada
-    23, #24, 25, 30, 75, 91
-}
+CLASSES_ORIGEM = set(args.source_classes)
 
 CLASSES_DESTINO = {
     # Floresta
@@ -75,8 +84,6 @@ for estado in ESTADOS:
         with rasterio.open(raster_inicial_path) as src_ini, rasterio.open(raster_final_path) as src_fim:
             
             gdf_proc = gdf.to_crs(src_ini.crs) if src_ini.crs != gdf.crs else gdf
-            pixel_area_ha = (src_ini.res[0] * src_ini.res[1]) / 10000
-
             for idx, row in enumerate(gdf_proc.itertuples()):
                 try:
                     # Clip e captura do transform (necessário para exportar o raster)
@@ -99,7 +106,12 @@ for estado in ESTADOS:
                     pixels_mudanca = np.sum(mask_transicao)
                     
                     if pixels_mudanca > 0:
-                        area_ha = pixels_mudanca * pixel_area_ha
+                        area_px = pixel_area_ha(
+                            transform_ini,
+                            mask_transicao.shape,
+                            src_ini.crs,
+                        )
+                        area_ha = float(area_px[mask_transicao].sum())
                         op_unit = getattr(row, "Opunit", f"geom_{idx}")
                         
                         resultados.append({

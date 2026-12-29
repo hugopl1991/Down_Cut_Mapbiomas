@@ -28,6 +28,9 @@ dados/
 Rasters_Transicao_Anual/
 !Rasters_Transicao_Anual/.gitkeep
 
+Rasters_Transicao/
+!Rasters_Transicao/.gitkeep
+
 # Logs
 *.log
 
